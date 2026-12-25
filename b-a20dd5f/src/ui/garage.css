@@ -1,0 +1,15 @@
+/* Garage beside the car: the list covers 56% of the screen (LIST in src/view/garageCamera.js), the car
+   stays in view in the rest. On upright screens the car is on top and the list below. */
+.garage { left: 44%; background: linear-gradient(90deg, rgba(24,16,12,0), rgba(30,20,13,.93) 5%, rgba(24,16,12,.97)); padding-left: 28px; }
+.garage .gname { width: 27%; min-width: 92px; font-size: 13px; }
+.garage .gopt { padding: 6px 9px; }
+.garage .gbtn { white-space: nowrap; }
+.garage .gchip { font-size: 11px; padding: 2px 7px; }
+.garage .gstats { flex: 1 1 100%; order: 3; }
+.garage .gtitle { flex: 1; }
+.garage .dyno { grid-template-columns: 1.2fr 1fr; gap: 9px; padding: 7px 9px; font-size: 11px; }
+.in-garage #hud, .in-garage #controls, .in-garage #panels { visibility: hidden; }
+@container (aspect-ratio < 1/1) {
+  .garage { left: 0; top: 44%; padding-left: 10px; background: linear-gradient(rgba(24,16,12,0), rgba(30,20,13,.94) 5%, rgba(24,16,12,.97)); padding-top: 26px; }
+}
+.garage .ginside { display: inline-block; font-style: normal; font-size: 9.5px; font-weight: 400; opacity: .6; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: 0 5px; margin-top: 2px; }

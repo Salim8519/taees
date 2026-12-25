@@ -1,0 +1,221 @@
+/* Layout and look of every DOM overlay. RTL is set per element, never on body (canvas stays LTR). */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1410; touch-action: none; overscroll-behavior: none; }
+body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; color: #fff; }
+#app { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; container-type: size; }
+/* Control sizes follow the game's own height (cqh works when the game is turned for an upright phone too). */
+#controls { --a: min(80px, 22cqh); --gap: 18px; --gas-w: 84px; --gas-h: min(190px, 52cqh); --rd-h: min(104px, 24cqh); --brk: min(120px, 33cqh); }
+#app.rotated { width: 100vh; width: 100dvh; height: 100vw; transform-origin: top left; transform: rotate(90deg) translateY(-100%); }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.layer > * { pointer-events: auto; }
+.hidden { display: none !important; }
+.pill { background: rgba(15, 27, 36, 0.74); border: 1px solid rgba(255, 230, 200, 0.25); border-radius: 14px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+
+/* Start screen */
+#app.showroom .layer { visibility: hidden; }
+.screen { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding-left: 54%; gap: 8cqh; background: linear-gradient(90deg, transparent 32%, #10202b38 53%, #0c1b29db 100%); }
+.brand, .start-actions { display: flex; flex-direction: column; align-items: center; gap: 2cqh; }
+.brand { color: #fff9e8; font-size: min(10cqw, 22cqh); text-shadow: 0 4px 20px #22160866; }
+.dunes { width: 1.2em; color: #ffbe61; }
+.title { font-weight: 900; line-height: 1.25; }
+.sub { font-size: max(11px, .18em); font-weight: 700; letter-spacing: .38em; padding-left: .38em; }
+.sub span { color: #ffca7d; }
+button { font-family: inherit; color: #fff; border: 0; cursor: pointer; }
+#go { display: flex; align-items: center; justify-content: center; gap: 1em; min-height: 48px; padding: .55em 1.45em;
+  color: #261d14; border-radius: 50px; background: linear-gradient(#ffce7e, #ffab3d); box-shadow: 0 4px 0 #a65a1e, 0 9px 18px #21120747;
+  font-weight: 800; font-size: clamp(18px, 5cqh, 28px); }
+#go:active { transform: translateY(3px); box-shadow: 0 1px 0 #a65a1e; }
+#norotate { font-size: 18px; padding: 12px 22px; border-radius: 30px; background: #ffbe61; color: #261d14; font-weight: 700; }
+.hint { font-size: 16px; }
+@container (aspect-ratio < 5/4) {
+  .screen { padding: 0; background: linear-gradient(#102337c9, transparent 46%, transparent 62%, #1f150fd6); }
+  .brand { position: absolute; top: 7%; font-size: min(19cqw, 13cqh); gap: 1cqh; }
+  .start-actions { position: absolute; top: 80%; gap: 1cqh; }
+  #go { font-size: clamp(18px, 4cqh, 24px); }
+}
+
+/* HUD */
+#hud .topstack { position: absolute; top: max(4px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; transition: opacity .5s; }
+#hud .topstack .pill { transition: background .5s, border-color .5s; text-shadow: 0 1px 2px #000a, 0 0 5px #0008; }
+#hud .topstack.faint { opacity: .85; }
+#hud .topstack.faint .pill { background: rgba(15, 27, 36, .16); border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#hud .gauge { position: relative; display: flex; align-items: center; gap: 7px; height: 25px; padding: 0 10px 2px; border-radius: 9px; overflow: hidden; white-space: nowrap; font-size: 11px; font-variant-numeric: tabular-nums; }
+#hud .speed { font-size: 18px; min-width: 1.15em; text-align: end; }
+#hud .unit { font-size: 9px; opacity: .8; margin-inline-start: -4px; }
+#hud .gear { font-size: 14px; color: #ffd27a; }
+#hud .chip { display: inline-flex; gap: 3px; align-items: baseline; }
+#hud .chip small { font-size: 9px; opacity: .8; }
+#hud .chip b { font-size: 12px; direction: ltr; }
+#hud .rpm { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.14); direction: ltr; }
+#hud .rpm i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffd27a, #ff8a3d); }
+#hud .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 3px; width: 17px; height: 18px; flex: none; direction: ltr; }
+#hud .bars span { background: rgba(255,255,255,.18); position: relative; border-radius: 2px; overflow: hidden; }
+#hud .bars span i { position: absolute; left: 0; right: 0; top: 0; background: #ffb15c; }
+#hud .toast { position: absolute; top: calc(max(4px, env(safe-area-inset-top)) + 52px); left: 50%; transform: translateX(-50%); padding: 3px 10px; font-size: 12px; background: rgba(15, 27, 36, .5); border-radius: 9px; text-align: center; width: max-content; max-width: 40%; pointer-events: none; white-space: pre-line; transition: opacity .3s; }
+#hud .goal { padding: 1px 8px; font-size: 10px; border-radius: 9px; display: flex; gap: 5px; align-items: center; white-space: nowrap; }
+#hud .arrow { display: inline-flex; width: 14px; height: 14px; transition: transform .1s linear; }
+#hud .warn { color: #ff8f70; }
+#hud .warn b { font-size: 14px; }
+#hud .tyres { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 13px; height: 18px; flex: none; direction: ltr; }
+#hud .tyres i { border-radius: 2px; background: #6fd38a; }
+
+/* Small phones: the line keeps clear of the buttons beside it. */
+@container (max-width: 700px) {
+  #hud .unit, #hud .tyres { display: none; }
+  #hud .gauge { gap: 4px; padding: 0 6px 2px; }
+  #hud .chip { gap: 2px; }
+  #hud .chip b, #hud .warn b { font-size: 11px; }
+  #hud .nos small { display: none; } /* the button beside the gas already says nitrous */
+  #hud .nos b { color: #ff9a80; }
+}
+
+/* Controls */
+.ctl { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff;
+  background: rgba(30, 18, 10, 0.38); border: 2px solid rgba(255,235,210,.35); touch-action: none; }
+.ctl.on { background: rgba(200, 85, 61, 0.6); border-color: #ffd2a8; }
+.steerzone { position: absolute; left: 0; bottom: 0; width: 42%; height: 62%; }
+.steerzone .track { position: absolute; height: 54px; width: 230px; border-radius: 27px; background: rgba(30,18,10,.32); border: 2px solid rgba(255,235,210,.3); pointer-events: none; }
+.steerzone .knob { position: absolute; width: 62px; height: 62px; border-radius: 50%; background: rgba(255,240,220,.85); box-shadow: 0 2px 8px rgba(0,0,0,.35); pointer-events: none; }
+.arrowbtn { width: var(--a); height: var(--a); border-radius: 20px; font-size: 32px; bottom: 16px; background: rgba(30, 18, 10, 0.2); }
+.arrowbtn.lt { left: 16px; }
+.arrowbtn.rt { left: calc(16px + var(--a) + var(--gap)); }
+/* Real-looking driving controls (photos in assets/ui), each on a see-through button plate so the game
+   shows through and it is clear where to press. --v is how far a pedal is pressed, 0 to 1.
+   Layout (owner): left side has the steering arrows, the R/D lever above them and the brake beside
+   them; right side has the gas, the handbrake lever and nitrous.
+   Auto fade (owner): every driving control is faint while untouched and lights up while pressed;
+   after release it fades back slowly, so it never covers the dunes for long. */
+.real, .nitro, .arrowbtn { opacity: .4; transition: opacity .7s ease .35s, background .08s, border-color .08s, transform .08s; }
+.real.on, .nitro.on, .arrowbtn.on { opacity: 1; transition: opacity .06s, background .08s, border-color .08s, transform .08s; }
+.real { position: absolute; touch-action: none; border-radius: 18px; background: rgba(28, 16, 8, 0.16);
+  border: 2px solid rgba(255, 235, 210, 0.38); box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.real.on { background: rgba(200, 85, 40, 0.30); border-color: #ffc890; transform: scale(.97); }
+.real img { display: block; pointer-events: none; -webkit-user-drag: none; opacity: .85; }
+.pedal { --v: 0; bottom: 14px; padding: 6px 6px 6px 20px; }
+.pedal img { width: 100%; height: 100%; object-fit: contain; will-change: transform;
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,.45)) brightness(calc(1 - var(--v) * 0.28)); }
+.pedal .meter { position: absolute; left: 6px; top: 8px; bottom: 8px; width: 8px; border-radius: 4px; background: rgba(0,0,0,.35); overflow: hidden; }
+.pedal .meter i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--v) * 100%); background: linear-gradient(0deg, #ffd27a, #ff6a2a); }
+.pedal.brk .meter i { background: linear-gradient(0deg, #ffb0a0, #e8321e); }
+.pedal.gas { right: 16px; width: var(--gas-w); height: var(--gas-h); }
+.pedal.gas img { transform-origin: 50% 100%; transform: perspective(240px) rotateX(calc(var(--v) * 24deg)); }
+.pedal.brk { left: calc(16px + 2 * var(--a) + 2 * var(--gap)); width: var(--brk); height: var(--brk); }
+.pedal.brk img { transform-origin: 50% 0; transform: perspective(240px) rotateX(calc(var(--v) * -20deg)); }
+.lever { right: calc(16px + var(--gas-w) + var(--gap)); bottom: 16px; width: 146px; height: 52px; padding: 4px 8px; display: flex; align-items: center; }
+.lever img { width: 100%; transform-origin: 14% 60%; transition: transform .12s ease-out; filter: drop-shadow(0 4px 4px rgba(0,0,0,.45)); }
+.lever.on img { transform: rotate(-18deg); }
+.shifter { left: 16px; bottom: calc(16px + var(--a) + var(--gap)); width: var(--a); height: var(--rd-h); }
+.shifter .slot { position: absolute; left: 21px; top: 10px; bottom: 10px; width: 10px; border-radius: 5px; background: rgba(0,0,0,.6); box-shadow: inset 0 1px 3px #000; }
+.shifter b { position: absolute; right: 8px; width: 18px; text-align: center; font-size: 19px; font-weight: 800; color: rgba(255,255,255,.35); }
+.shifter .r { top: 8px; }
+.shifter .d { bottom: 8px; }
+.shifter.rev .r { color: #ff6a48; text-shadow: 0 0 8px #ff3b1f; }
+.shifter:not(.rev) .d { color: #fff; text-shadow: 0 0 8px rgba(255,255,255,.7); }
+.shifter img { position: absolute; left: 2px; top: calc(100% - 48px); width: 44px; height: 44px; transition: top .14s ease-out; filter: drop-shadow(0 4px 4px rgba(0,0,0,.55)); }
+.shifter.rev img { top: 4px; }
+.nitro { right: 33px; bottom: calc(16px + var(--gas-h) + var(--gap)); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #5a0d05;
+  background: radial-gradient(circle at 35% 30%, #ff8f70, #c62c15 55%, #74130a); border: 3px solid #d2d2d8;
+  box-shadow: 0 0 0 2px #4d4d52, 0 5px 8px rgba(0,0,0,.5), inset 0 -5px 7px rgba(0,0,0,.35); }
+.nitro.on { transform: scale(.93); filter: brightness(1.3); background: radial-gradient(circle at 35% 30%, #ffb09a, #e63c22 55%, #8a1a0e); border-color: #fff; }
+.smallbtn { background: rgba(15, 27, 36, 0.68); text-shadow: 0 1px 3px #0009; width: 56px; height: 44px; border-radius: 14px; font-size: 12px; }
+.round { width: 64px; height: 64px; border-radius: 50%; font-size: 13px; }
+
+/* Panels */
+.panel { position: absolute; padding: 8px 10px; font-size: 13px; }
+.panel button { background: rgba(255,255,255,.14); border-radius: 10px; padding: 6px 10px; font-size: 14px; margin: 2px; min-width: 40px; }
+.panel.air { padding: 4px 6px; }
+.panel.air .lbl { font-size: 11px; opacity: .85; margin: 0 4px 2px; }
+.panel.air button { padding: 4px 5px; font-size: 13px; min-width: 30px; margin: 1px; }
+.panel .psi { font-size: 17px; font-weight: 800; min-width: 40px; display: inline-block; text-align: center; font-variant-numeric: tabular-nums; }
+.debug { left: 8px; top: 56px; font: 11px/1.35 ui-monospace, monospace; white-space: pre; direction: ltr; }
+/* Garage (L010): full-screen list of parts; scrolls; RTL set on the element itself. */
+.garage { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; color: #fff3e0;
+  background: linear-gradient(160deg, rgba(40,24,14,.96), rgba(24,16,12,.97)); padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left)); }
+.ghead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1px solid rgba(255,230,200,.15); }
+.gtitle { font-size: 18px; }
+.gstats { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
+.gchip { background: rgba(255,255,255,.1); border-radius: 9px; padding: 3px 8px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gchip.big { background: #c8553d; font-weight: 800; }
+.gbtn { background: rgba(255,255,255,.14); border-radius: 11px; padding: 8px 12px; font-size: 13px; color: inherit; }
+.gbtn.go { background: #2f9e8f; font-weight: 800; font-size: 15px; padding: 8px 16px; }
+.gbody { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px 2px 8px; }
+.gsec { font-size: 12px; opacity: .65; margin: 8px 2px 2px; letter-spacing: .5px; }
+.grow { display: flex; align-items: center; gap: 8px; padding: 4px 2px; border-bottom: 1px solid rgba(255,230,200,.06); }
+.gname { width: 30%; min-width: 110px; font-size: 14px; font-weight: 700; }
+.gname small { display: block; font-size: 11px; font-weight: 400; opacity: .7; }
+.gcars { display: flex; gap: 6px; margin: 8px 0; }
+.gcar { flex: 1; min-width: 0; text-align: start; background: rgba(255,255,255,.08); border: 1px solid rgba(255,230,200,.18); border-radius: 12px; padding: 7px 9px; color: inherit; }
+.gcar b { display: block; font-size: 14px; } .gcar small { display: block; font-size: 10.5px; opacity: .8; line-height: 1.35; }
+.gcar.on { background: rgba(214,140,60,.28); border-color: #ffd9a8; }
+.gopts { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
+.gopt { background: rgba(255,255,255,.1); border: 1px solid rgba(255,230,200,.18); border-radius: 10px; padding: 7px 10px; font-size: 13px; color: inherit; min-height: 34px; }
+.gopt.on { background: #d68c3c; border-color: #ffd9a8; color: #241307; font-weight: 800; }
+.gopt.paint::before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-inline-end: 5px; vertical-align: -1px; border: 1px solid rgba(255,255,255,.5); }
+.gopt.green::before { background: #1f4d45; } .gopt.white::before { background: #eeeae2; } .gopt.black::before { background: #151515; }
+.gopt.sand::before { background: #c9ad83; } .gopt.red::before { background: #a3231b; } .gopt.blue::before { background: #23457f; } .gopt.gray::before { background: #7d8285; } .gopt.silver::before { background: #c4c8cb; }
+.gfoot { font-size: 11px; opacity: .8; padding: 4px 2px 0; border-top: 1px solid rgba(255,230,200,.12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel.air .lbl { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.panel.air button.lo { min-width: 34px; padding: 1px 6px; font-size: 11px; font-weight: 800; margin: 0; }
+.panel.air button.lo.on { background: #d68c3c; color: #241307; }
+/* Dash switches (L012): above the handbrake lever, faint until touched; the light shows the state. */
+#controls .switches { position: absolute; right: calc(16px + var(--gas-w) + var(--gap)); bottom: calc(16px + 52px + var(--gap)); width: 146px;
+  display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 8px; pointer-events: none; }
+#controls .switches[data-count="3"] { gap: 6px; }
+#controls .switches[data-count="3"] .sw { flex-basis: clamp(28px, 8.8cqh, 42px); }
+#controls .sw { position: relative; pointer-events: auto; flex: 0 1 42px; min-width: 0; height: min(40px, 10.5cqh); border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: linear-gradient(#3a3532, #1d1a18); border: 1px solid rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 2px 4px rgba(0,0,0,.4);
+  font-size: 9px; font-weight: 700; line-height: 1; text-align: center; color: #f3e6d6; opacity: .4; transition: opacity .7s ease .35s, transform .08s; }
+#controls .sw.on { opacity: 1; transform: scale(.94); transition: opacity .06s, transform .08s; }
+#controls .sw i { width: 14px; height: 5px; border-radius: 3px; background: #4a423c; box-shadow: inset 0 1px 1px rgba(0,0,0,.6); }
+#controls .sw.lit i { background: #5dff9a; box-shadow: 0 0 6px #5dff9a; }
+#controls .sw.wait i { background: #ffb347; box-shadow: 0 0 6px #ffb347; animation: swblink .5s steps(2) infinite; }
+@keyframes swblink { 50% { opacity: .2; } }
+
+/* Torque comparison in the garage. RPM increases left to right in both languages. */
+.dyno { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; margin: 6px 0 2px;
+  padding: 9px 12px; background: #101c24; border: 1px solid #ffffff21; border-radius: 12px; font-size: 12px; }
+.dyno-plot { min-width: 0; }
+.dyno-plot svg { display: block; width: 100%; height: 66px; overflow: visible; }
+.dyno-plot input { display: block; margin: 0; height: 26px; accent-color: #ffba62; touch-action: none; }
+.dyno-data { font-variant-numeric: tabular-nums; line-height: 1.5; }
+.dyno-data b { font-size: 14px; }
+.dyno-data .new { color: #ffba62; }
+.dyno-data .old { color: #9bf4ec; }
+.dyno-data small { color: #cfdae1; font-size: 11px; }
+
+/* Route picker in the showroom and when stopped on the trail. */
+.screen { gap: 4cqh; }
+.start-actions { gap: 1.7cqh; }
+.stages { display: flex; border: 1px solid #fff4; background: #0d1b29e3; border-radius: 16px; padding: 4px; gap: 3px; }
+.stages a { width: clamp(86px, 13cqw, 130px); padding: 7px 1px; color: #e6eff7; font-size: clamp(12px, 3.3cqh, 16px);
+  font-weight: 700; display: grid; justify-items: center; gap: 3px; text-decoration: none; border-radius: 12px; }
+.stages svg { width: 29px; height: 22px; color: #fcbb69; }
+.stages [data-stage=drift] svg { color: #ff91bc; }
+.stages [data-stage=wadi] svg { color: #6ae4dc; }
+.stages a[aria-current] { background: #fff2; box-shadow: inset 0 0 0 1.5px #ffffff87; color: white; }
+.stages a:hover { background: #fff3; }
+.stage-hint { font-size: clamp(12px, 3.4cqh, 16px); text-shadow: 0 1px 3px #000, 0 0 7px #000; text-align: center; }
+.picker { position: absolute; inset: 0; background: #0c1425bb; display: grid; place-items: center; z-index: 60; text-align: center; }
+.picker button { font-size: 16px; border-radius: 22px; padding: 10px 25px; margin-top: 16px; color: #162030; background: #ffbf68; }
+@container (aspect-ratio < 5/4) {
+  .start-actions { top: auto; bottom: max(3%,env(safe-area-inset-bottom)); gap: 1cqh; }
+  .stages a { width: min(28cqw,124px); font-size: 14px; }
+  .brand { top: 4%; }
+}
+@container (height < 390px) {
+  .screen { gap: 3cqh; }
+  .brand { font-size: 18cqh; gap: 1cqh; }
+  .stages a { padding: 4px 1px; }
+  .stages svg { height: 18px; }
+}
+@container (4/5 < aspect-ratio < 5/4) {
+  .start-actions { gap: .65cqh; bottom: 2%; }
+  .stages a { display: flex; align-items: center; justify-content: center; padding: 6px 0; font-size: 12px; }
+  .stages svg { width: 20px; }
+  .stage-hint { font-size: 12px; }
+  #go { font-size: 18px; padding-block: 5px; }
+}
+#ver { position: absolute; left: 12px; bottom: 8px; font-size: 11px; color: #fff; opacity: .55; pointer-events: none; }

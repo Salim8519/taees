@@ -1,0 +1,94 @@
+/* Gearbox controls, drivetrain panel, settings screen and the control layout editor.
+   Control positions and sizes come from the layout (inline left/top/width/height); --k is the size factor,
+   --idle the opacity while untouched (layout editor, settings). */
+#controls .real, #controls .nitro, #controls .arrowbtn, #controls .drivebtn, #controls .sw { opacity: var(--idle, .4); }
+#controls .real.on, #controls .nitro.on, #controls .arrowbtn.on { opacity: 1; }
+.real .tag { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.pedal.clutch img { filter: drop-shadow(0 5px 5px rgba(0,0,0,.45)) hue-rotate(160deg) saturate(.6) brightness(calc(1.05 - var(--v) * 0.3)); transform-origin: 50% 0; transform: perspective(240px) rotateX(calc(var(--v) * -20deg)); }
+.pedal.clutch .meter i { background: linear-gradient(0deg, #9fe3ff, #2f8fd8); }
+/* Automatic lever R / N / D. */
+.shifter b { right: 6px; }
+.shifter .n { top: calc(50% - 12px); }
+.shifter b.lit { color: #fff; text-shadow: 0 0 8px rgba(255,255,255,.8); }
+.shifter b.r.lit { color: #ff6a48; text-shadow: 0 0 8px #ff3b1f; }
+.shifter[data-pos=R] img { top: 4px; }
+.shifter[data-pos=N] img { top: calc(50% - 22px); }
+.shifter[data-pos=D] img { top: calc(100% - 48px); }
+/* Manual H gate and sequential buttons. */
+.gate { padding: 0; }
+.gate svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gate path { fill: none; stroke: rgba(0,0,0,.6); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.gate b { position: absolute; transform: translate(-50%, -50%); font-size: calc(14px * var(--k, 1)); font-weight: 800; color: rgba(255,255,255,.45); pointer-events: none; }
+.gate b.lit { color: #fff; text-shadow: 0 0 8px #ffd27a; }
+.gate .knob { position: absolute; width: 30%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #6b6460, #1d1a18 70%); border: 2px solid #b9b0a6; box-shadow: 0 4px 6px rgba(0,0,0,.55); transition: left .05s, top .05s; }
+.gate.on .knob { transition: none; }
+.seq { position: absolute; display: flex; flex-direction: column; gap: 16px; pointer-events: auto; }
+.seqbtn { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; font-size: calc(26px * var(--k, 1)); font-weight: 800; color: #fff; }
+.startbtn { width: 84px; height: 52px; border-radius: 26px; font-size: 14px; background: radial-gradient(circle at 40% 30%, #6fe08a, #1f7a3a 70%); border-color: #d8ffe0; opacity: 1; animation: swblink 1s steps(2) infinite; }
+.startbtn.on { animation: none; filter: brightness(1.3); }
+/* Drivetrain: compact button that always shows the range; the full panel opens above it. */
+.drive { position: absolute; pointer-events: none; }
+.drivebtn { position: absolute; inset: 0; border-radius: 12px; flex-direction: column; gap: 1px; line-height: 1; pointer-events: auto; transition: opacity .7s ease .35s; }
+.drivebtn.on { opacity: 1; }
+.drivebtn .range { font-size: 17px; letter-spacing: .5px; }
+.drivebtn small { font-size: 9px; font-weight: 600; opacity: .9; }
+.drivebtn .dots { display: flex; gap: 4px; margin-top: 2px; }
+.drivebtn .dots i { width: 7px; height: 4px; border-radius: 2px; background: #4a423c; }
+.drivebtn .dots i.lit { background: #5dff9a; box-shadow: 0 0 4px #5dff9a; }
+.drivebtn .dots i.wait { background: #ffb347; animation: swblink .5s steps(2) infinite; }
+.drivebtn .dots i.gone { opacity: .25; }
+.drivebtn.wait .range { color: #ffcf7a; animation: swblink .5s steps(2) infinite; }
+.drivepanel { position: absolute; bottom: calc(100% + 6px); right: 0; padding: 6px; display: flex; flex-direction: column; gap: 5px; pointer-events: auto; z-index: 5; width: max-content; }
+.drow { display: flex; gap: 5px; }
+.dinfo { font-size: 11px; max-width: 250px; white-space: normal; opacity: .9; }
+.dbtn { width: 78px; padding: 5px 3px; border-radius: 10px; text-align: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,230,200,.2); display: flex; flex-direction: column; gap: 2px; }
+.dbtn b { font-size: 14px; } .dbtn small { font-size: 10px; opacity: .85; } .dbtn em { font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .3px; }
+.dbtn.on, .dbtn.locked { background: #2f9e8f; border-color: #9ff5e8; }
+.dbtn.engaging { background: #a8701f; animation: swblink .6s steps(2) infinite; }
+.dbtn.unavail { opacity: .4; }
+.dbtn.lock b { font-size: 12px; }
+#controls .switches { pointer-events: none; right: auto; bottom: auto; width: auto; }
+/* HUD bits. */
+#hud .gear[data-box]::after { content: attr(data-box); font-size: 10px; opacity: .7; margin-inline-start: 2px; vertical-align: super; }
+#hud .gauge.off .rpm i { background: #555; }
+#hud .gauge.off .gear { color: #ff9a7a; }
+/* Settings screen. */
+.settings { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; color: #fff3e0;
+  background: linear-gradient(160deg, rgba(20,30,40,.96), rgba(16,20,26,.97)); padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left)); }
+.sbody { flex: 1; display: flex; gap: 8px; min-height: 0; padding-top: 6px; }
+.stabs { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; width: 26%; max-width: 170px; flex: none; }
+.stab { text-align: start; background: rgba(255,255,255,.08); border-radius: 10px; padding: 7px 10px; font-size: 13px; }
+.stab.on { background: #d68c3c; color: #241307; font-weight: 800; }
+.slist .gname { width: 34%; }
+.srange { flex: 1; min-width: 120px; accent-color: #ffba62; height: 28px; touch-action: none; }
+/* Layout editor. */
+.editor { position: absolute; inset: 0; z-index: 35; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 5% 10%; }
+#app.editing #controls { z-index: 36; }
+#app.editing #controls .hidden.placed, #app.editing #controls > .hidden:not(.track):not(.knob) { display: none !important; }
+#app.editing #controls .real, #app.editing #controls .nitro, #app.editing #controls .ctl, #app.editing #controls .drivebtn { opacity: max(.6, var(--idle, .4)) !important; outline: 1px dashed rgba(255,255,255,.5); }
+#app.editing .steerzone { outline: 2px dashed rgba(255,220,150,.5); background: rgba(255,220,150,.06); }
+#app.editing #controls .sel { outline: 3px solid #ffd27a !important; }
+#app.editing #controls .clash { outline: 3px solid #ff5a4a !important; box-shadow: 0 0 12px #ff5a4a; }
+#app.editing #hud, #app.editing #panels { visibility: hidden; }
+.editor .guide { position: absolute; background: #ffd27a; opacity: .8; }
+.editor .gx { top: 0; bottom: 0; width: 1px; } .editor .gy { left: 0; right: 0; height: 1px; }
+.edbar { position: absolute; top: max(4px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: auto;
+  display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; max-width: 64%; font-size: 12px; align-items: center; }
+.edchips, .edbtns, .edsliders { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.edchips .gopt { padding: 4px 7px; min-height: 26px; font-size: 11px; }
+.edsliders label { display: flex; align-items: center; gap: 4px; }
+.edsliders label::before { content: attr(data-t); font-size: 11px; }
+.edsliders input { width: 90px; accent-color: #ffba62; }
+.edsliders.off { opacity: .35; pointer-events: none; }
+.edbtns .gbtn { padding: 5px 10px; font-size: 12px; }
+.edwarn { color: #ffb4a0; font-weight: 700; }
+/* High contrast: solid plates and white borders. */
+#app.contrast .real, #app.contrast .ctl { background: rgba(0,0,0,.6); border-color: #fff; }
+#app.contrast #hud .topstack { opacity: 1; }
+#app.contrast #hud .topstack .pill, #app.contrast #hud .pill { background: #000; border-color: #fff; }
+.safeprobe { position: absolute; visibility: hidden; pointer-events: none; inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.fullbtn.lit { background: rgba(47,158,143,.7); }
